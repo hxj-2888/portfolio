@@ -1,18 +1,8 @@
 /* ============================================================
-   site.js — 检验单版作品集交互（零依赖）
+   site.js — 现代精装画册版作品集交互（零依赖 / 严格 CSP）
 
-   数据源：projects.json（唯一真相）。构建时由 tools/inline-projects.cjs
-   把同一份数据写进 index.html 的 #projects-data，页面首屏不再发出第二个
-   请求；fetch 只作为缺少内联块时的兜底。这样网络抖动只会影响样式/脚本，
-   不会再把整块作品区打成空白。
-
-   2026-11-12 重做要点：
-     · 首屏样张的标签从已存在的 .artifact__pane 反查项目，不另写名单。
-     · 作品区按「检验项」渲染：左栏状态/名称/口径，右栏证据与入口。
-     · status=local 的形态渲染成虚线「待接入」槽位，不配链接；3D 版就是
-       这样留位的。另一条工作流把它改成 status=live 并补 url 即可。
-     · 颜色只保留朱红（验收章/待检）与松绿（在线），不给作品分配色块。
-     · 不写内联 style：首页 CSP 是 style-src 'self'。
+   数据源：projects.json（唯一真相），构建时由 tools/inline-projects.cjs
+   内联到 index.html 的 #projects-data，fetch 仅作兜底。
    ============================================================ */
 
 let PROJECTS = [];
@@ -29,9 +19,8 @@ const el = (tag, cls, html) => {
 const escapeHtml = (s = '') => String(s).replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
 ));
-const setText = (node, text) => { node.textContent = text; };
+const setText = (node, text) => { if (node) node.textContent = text; };
 
-/* 只挡危险协议；相对素材路径与 http(s)/mailto/# 都放行。 */
 const safeUrl = (u) => {
   if (!u) return null;
   const s = String(u).trim();
@@ -40,7 +29,6 @@ const safeUrl = (u) => {
 };
 const isExternal = (u) => /^https?:/i.test(u);
 
-/* 状态词只陈述事实，不用形容词 */
 const STATE_TEXT = { live: '在线', local: '待接入', collection: '在合集里' };
 const STATE_CLASS = { live: 'chip--live', local: 'chip--pending', collection: 'chip--collection' };
 
@@ -54,95 +42,109 @@ function linkEl(url, label, cls) {
   return a;
 }
 
-/* ---------- 首屏样张：标签从 pane 反查 ---------- */
+/* ---------- 首屏实机放映台 ---------- */
 function renderSampleTabs() {
   const mount = $('[data-rail]');
   if (!mount) return;
-  const panes = $$('.artifact__pane');
+  const panes = $$('.showcase__pane');
   mount.innerHTML = '';
   panes.forEach((pane) => {
     const p = PROJECTS.find((x) => x.id === pane.dataset.mock);
     if (!p) return;
-    const btn = el('button', 'sample__tab');
+    const btn = el('button', 'showcase__tab');
     btn.type = 'button';
     btn.setAttribute('role', 'tab');
     btn.dataset.mock = p.id;
     btn.dataset.status = p.status || 'live';
     btn.setAttribute('aria-selected', String(pane.classList.contains('is-on')));
-    btn.setAttribute('aria-label', p.name + '，切换到它在首屏运行');
-    btn.appendChild(el('span', 'sample__dot'));
+    btn.setAttribute('aria-label', p.name + '，切换到放映台');
+    btn.appendChild(el('span', 'showcase__dot'));
     btn.appendChild(document.createTextNode(p.name));
     mount.appendChild(btn);
   });
 }
 
-/* ---------- 首屏运行位 ---------- */
 function bindStage() {
-  const panes = $$('.artifact__pane');
+  const panes = $$('.showcase__pane');
   if (!panes.length) return;
-  const rows = $$('.sample__tab');
-  const proof = $('[data-artifact-proof]');
+  const tabs = $$('.showcase__tab');
+  const nameEl = $('[data-stage-name]');
+  const tagEl = $('[data-stage-tagline]');
+  const proofEl = $('[data-artifact-proof]');
+  const visitEl = $('[data-stage-link]');
   const videos = $$('[data-stage-video]');
 
   const syncVideo = (key) => {
     videos.forEach((v) => {
-      const pane = v.closest('.artifact__pane');
+      const pane = v.closest('.showcase__pane');
       const active = pane && pane.dataset.mock === key;
       if (active && !reduceMotion()) {
         const pr = v.play();
         if (pr && typeof pr.catch === 'function') pr.catch(() => {});
       } else {
         v.pause();
-        /* 元数据未载入时重置 currentTime 会中止正在进行的请求。 */
-        if (v.readyState > 0) { try { v.currentTime = 0; } catch (_) { /* 不可 seek */ } }
+        if (v.readyState > 0) { try { v.currentTime = 0; } catch (_) {} }
       }
     });
   };
 
   const show = (key) => {
     panes.forEach((p) => p.classList.toggle('is-on', p.dataset.mock === key));
-    rows.forEach((r) => r.setAttribute('aria-selected', String(r.dataset.mock === key)));
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.mock === key)));
     const p = PROJECTS.find((x) => x.id === key);
-    if (proof) {
-      proof.innerHTML = '';
-      if (p) {
+    if (p) {
+      setText(nameEl, p.name);
+      setText(tagEl, p.tagline || '');
+      if (proofEl) {
+        proofEl.innerHTML = '';
         const u = safeUrl(p.proofUrl);
         const label = p.proof || p.name;
+        const a = u ? linkEl(u, label, '') : null;
+        if (a) proofEl.appendChild(a);
+        else proofEl.appendChild(document.createTextNode(label));
+      }
+      if (visitEl) {
+        const u = safeUrl(p.liveUrl);
         if (u) {
-          const a = linkEl(u, label, '');
-          if (a) proof.appendChild(a); else proof.appendChild(document.createTextNode(label));
+          visitEl.href = u;
+          visitEl.hidden = false;
         } else {
-          proof.appendChild(document.createTextNode(label));
+          visitEl.hidden = true;
         }
-        proof.appendChild(el('span', '', '（' + (STATE_TEXT[p.status || 'live'] || '') + '）'));
       }
     }
     syncVideo(key);
   };
 
-  rows.forEach((r) => r.addEventListener('click', () => show(r.dataset.mock)));
-  rows.forEach((r, i) => r.addEventListener('keydown', (e) => {
-    const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1
-      : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.mock)));
+  tabs.forEach((t, i) => t.addEventListener('keydown', (e) => {
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1
+      : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!d) return;
     e.preventDefault();
-    const next = rows[(i + d + rows.length) % rows.length];
+    const next = tabs[(i + d + tabs.length) % tabs.length];
     next.focus();
     show(next.dataset.mock);
   }));
 
-  const active = $('.artifact__pane.is-on');
-  const first = rows[0];
-  if (first) show(active ? active.dataset.mock : first.dataset.mock);
+  const active = $('.showcase__pane.is-on');
+  if (tabs[0]) show(active ? active.dataset.mock : tabs[0].dataset.mock);
 
   document.addEventListener('visibilitychange', () => {
-    const on = $('.artifact__pane.is-on');
+    const on = $('.showcase__pane.is-on');
     if (!on) return;
     syncVideo(document.hidden ? '' : on.dataset.mock);
   });
 }
 
-/* ---------- 面板零件 ---------- */
+/* ---------- 通用零件 ---------- */
+function tagsEl(tags) {
+  if (!tags || !tags.length) return null;
+  const wrap = el('div', 'tag-list');
+  tags.slice(0, 3).forEach((t) => wrap.appendChild(el('span', 'tag', escapeHtml(t))));
+  return wrap;
+}
+
 function actionsEl(p) {
   const box = el('div', 'actions');
   if (p.entry && p.source) {
@@ -160,7 +162,7 @@ function actionsEl(p) {
     q.dataset.qr = p.qr.src;
     q.dataset.qrTitle = p.qr.title || (p.name + ' 扫码');
     q.setAttribute('aria-label', (p.qr.title || p.name) + '，扫码打开');
-    q.appendChild(document.createTextNode('扫码'));
+    q.appendChild(document.createTextNode('扫码下载'));
     box.appendChild(q);
   }
   return box;
@@ -175,84 +177,29 @@ function linksEl(p) {
   return box.childElementCount ? box : null;
 }
 
-function itemSide(status, name, tagline, proof, proofUrl) {
-  const side = el('div', 'item__side');
-  const state = el('div', 'item__state');
-  state.appendChild(el('span', 'chip ' + (STATE_CLASS[status] || 'chip--collection'), STATE_TEXT[status] || ''));
-  side.appendChild(state);
-  side.appendChild(el('h3', 'item__name', escapeHtml(name)));
-  side.appendChild(el('p', 'item__tagline', escapeHtml(tagline || '')));
+function plateTopEl(indexStr, status, proof, proofUrl) {
+  const top = el('div', 'plate__top');
+  const badges = el('div', 'plate__badges');
+  badges.appendChild(el('span', 'plate__num', 'PLATE ' + indexStr));
+  badges.appendChild(el('span', 'chip ' + (STATE_CLASS[status] || 'chip--collection'), STATE_TEXT[status] || ''));
+  top.appendChild(badges);
+
   if (proof) {
-    const p = el('p', 'item__proof');
+    const pr = el('span', 'plate__proof');
     const u = safeUrl(proofUrl);
     const a = u ? linkEl(u, proof, '') : null;
-    if (a) p.appendChild(a); else p.appendChild(document.createTextNode(proof));
-    side.appendChild(p);
+    if (a) pr.appendChild(a);
+    else pr.appendChild(document.createTextNode(proof));
+    top.appendChild(pr);
   }
-  return side;
+  return top;
 }
 
-/* 3D 的 Demo 档位：整宽、加深，和落幕查的媒体区同一量级 */
-function demoSlotEl() {
-  const fig = el('figure', 'demo-slot');
-  fig.setAttribute('aria-label', '返航录 3D 版 Demo 档位预留');
-  fig.appendChild(el('strong', '', 'Demo 档位预留'));
-  fig.appendChild(el('span', '', '3D 版 Web 导出后接入'));
-  fig.appendChild(el('small', '', 'Godot 垂直切片 · 暂无网页产物'));
-  return fig;
-}
-
-/* returnlog 的 2.5D / 3D 从版本表拆成两条独立作品；
-   数据仍来自 projects.json 的 versions，不新增项目、不改 3D 数据。 */
-function featureItems(p) {
-  const versions = p.versions || [];
-  const v2d = versions.find((v) => v.name.includes('2.5D')) || versions[0];
-  const v3d = versions.find((v) => v.status === 'local');
-  const vAlt = versions.find((v) => v.status === 'collection');
-  const items = [];
-
-  if (v2d) {
-    const a = el('article', 'item');
-    a.id = 'case-returnlog';
-    a.dataset.status = 'live';
-    a.appendChild(itemSide('live', '新返航录 · 2.5D', p.tagline || '', v2d.proof || p.proof, v2d.proofUrl || p.proofUrl));
-    const body = el('div', 'item__body');
-    body.appendChild(el('p', 'item__lead', escapeHtml(p.lead || p.tagline || '')));
-    const m = mediaEl(p); if (m) body.appendChild(m);
-    const s = specEl(p.spec); if (s) body.appendChild(s);
-    const acts = actionsEl(p); if (acts.childElementCount) body.appendChild(acts);
-    const ls = linksEl(p); if (ls) body.appendChild(ls);
-    if (vAlt) {
-      const alt = el('p', 'item__alt');
-      alt.appendChild(document.createTextNode('过渡式表单版（' + (vAlt.proof || 'V1preview') + '）：'));
-      const altLink = linkEl(vAlt.url, '在合集里打开', '');
-      if (altLink) alt.appendChild(altLink);
-      body.appendChild(alt);
-    }
-    a.appendChild(body);
-    items.push(a);
-  }
-
-  if (v3d) {
-    const a = el('article', 'item');
-    a.id = 'case-returnlog-3d';
-    a.dataset.status = 'local';
-    a.appendChild(itemSide('local', '新返航录 · 3D', '与 2.5D 共用规则口径，只搬数据与判定。', v3d.proof, v3d.proofUrl));
-    const body = el('div', 'item__body');
-    body.appendChild(el('p', 'item__lead', escapeHtml(v3d.desc || '')));
-    body.appendChild(demoSlotEl());
-    body.appendChild(el('p', 'item__note', 'Godot Web 导出后，这里会换成可玩的 3D Demo。'));
-    a.appendChild(body);
-    items.push(a);
-  }
-  return items;
-}
-
-function specEl(rows) {
+function specEl(rows, asGrid = false) {
   if (!rows || !rows.length) return null;
-  const wrap = el('div', 'spec');
+  const wrap = el('div', asGrid ? 'spec spec--grid' : 'spec');
   rows.forEach((r) => {
-    const row = el('div', '');
+    const row = el('div', 'spec__row');
     row.appendChild(el('span', 'spec__k', escapeHtml(r.k)));
     const v = el('span', 'spec__v');
     v.appendChild(r.mono ? el('em', '', escapeHtml(r.v)) : document.createTextNode(r.v));
@@ -262,14 +209,14 @@ function specEl(rows) {
   return wrap;
 }
 
-function readoutEl(rows) {
+function figuresEl(rows) {
   if (!rows || !rows.length) return null;
-  const wrap = el('div', 'readout');
+  const wrap = el('div', 'figures');
   rows.forEach((r) => {
-    const row = el('div', 'readout__row');
-    row.appendChild(el('span', 'readout__v', escapeHtml(r.value)));
-    row.appendChild(el('span', 'readout__k', escapeHtml(r.cap)));
-    wrap.appendChild(row);
+    const card = el('div', 'figure-card');
+    card.appendChild(el('span', 'figure-card__val', escapeHtml(r.value)));
+    card.appendChild(el('span', 'figure-card__cap', escapeHtml(r.cap)));
+    wrap.appendChild(card);
   });
   return wrap;
 }
@@ -333,7 +280,7 @@ function mediaEl(p) {
       const s = el('source');
       s.type = 'image/webp';
       s.srcset = `${small} 640w, ${webp} 1200w`;
-      s.sizes = '(max-width: 760px) 100vw, 640px';
+      s.sizes = '(max-width: 760px) 100vw, 960px';
       pic.appendChild(s);
     }
     const img = el('img');
@@ -349,53 +296,162 @@ function mediaEl(p) {
   return null;
 }
 
-/* ---------- 版式分发：每件作品按自己的证据类型排 ---------- */
-function caseEl(p) {
-  const a = el('article', 'item');
-  a.id = 'case-' + p.id;
-  a.dataset.status = p.status || 'live';
-  a.appendChild(itemSide(p.status || 'live', p.name, p.tagline || '', p.proof, p.proofUrl));
-
-  const body = el('div', 'item__body');
-  body.appendChild(el('p', 'item__lead', escapeHtml(p.lead || p.tagline || '')));
-
-  if (p.layout === 'split') {
-    const grid = el('div', 'split');
-    const m = mediaEl(p); if (m) grid.appendChild(m);
-    const s = specEl(p.spec); if (s) grid.appendChild(s);
-    if (grid.childElementCount) body.appendChild(grid);
-  } else if (p.layout === 'data') {
-    const wrap = el('div', 'data');
-    const f = readoutEl(p.figures); if (f) wrap.appendChild(f);
-    const m = mediaEl(p); if (m) wrap.appendChild(m);
-    if (wrap.childElementCount) body.appendChild(wrap);
-  }
-
-  const acts = actionsEl(p); if (acts.childElementCount) body.appendChild(acts);
-  const ls = linksEl(p); if (ls) body.appendChild(ls);
-  a.appendChild(body);
-  return a;
+function demoSlotEl() {
+  const fig = el('figure', 'demo-slot');
+  fig.setAttribute('aria-label', '返航录 3D 版 Demo 档位预留');
+  fig.appendChild(el('strong', '', 'Demo 档位预留'));
+  fig.appendChild(el('span', '', '3D 版 Web 导出后接入'));
+  fig.appendChild(el('small', '', 'Godot 垂直切片 · 暂无网页产物'));
+  return fig;
 }
 
-function noteEl(p) {
-  const n = el('article', 'note');
-  const side = el('div', 'note__side');
-  side.appendChild(el('h3', '', escapeHtml(p.name)));
-  if (p.proof) {
-    const proof = el('p', '');
-    const u = safeUrl(p.proofUrl);
-    const link = u ? linkEl(u, p.proof, '') : null;
-    if (link) proof.appendChild(link); else proof.appendChild(document.createTextNode(p.proof));
-    side.appendChild(proof);
-  }
-  n.appendChild(side);
+/* ---------- 展板渲染 ---------- */
+function featurePlates(p, nextIdx) {
+  const versions = p.versions || [];
+  const v2d = versions.find((v) => v.name.includes('2.5D')) || versions[0];
+  const v3d = versions.find((v) => v.name.includes('3D'));
+  const vAlt = versions.find((v) => v.status === 'collection');
+  const plates = [];
 
-  const body = el('div', 'note__body');
-  body.appendChild(el('p', '', escapeHtml(p.tagline || p.lead || '')));
-  const acts = actionsEl(p); if (acts.childElementCount) body.appendChild(acts);
-  const ls = linksEl(p); if (ls) body.appendChild(ls);
-  n.appendChild(body);
-  return n;
+  if (v2d) {
+    const art = el('article', 'plate');
+    art.id = 'case-returnlog';
+    art.dataset.group = p.group || 'play';
+    art.appendChild(plateTopEl(nextIdx(), v2d.status || 'live', v2d.proof || p.proof, v2d.proofUrl || p.proofUrl));
+
+    const header = el('div', 'plate__header');
+    const titleBox = el('div');
+    titleBox.appendChild(el('h3', 'plate__title', '新返航录 · 2.5D'));
+    titleBox.appendChild(el('p', 'plate__tagline', escapeHtml(p.tagline || '')));
+    header.appendChild(titleBox);
+    const tg = tagsEl(p.tags); if (tg) header.appendChild(tg);
+    art.appendChild(header);
+
+    art.appendChild(el('p', 'plate__lead', escapeHtml(p.lead || '')));
+    const m = mediaEl(p); if (m) art.appendChild(m);
+    const s = specEl(p.spec, true); if (s) art.appendChild(s);
+
+    const foot = el('div', 'plate__foot');
+    foot.appendChild(actionsEl(p));
+    const ls = linksEl(p); if (ls) foot.appendChild(ls);
+    art.appendChild(foot);
+
+    if (vAlt) {
+      const alt = el('p', 'plate__alt');
+      alt.appendChild(document.createTextNode('过渡式表单版（' + (vAlt.proof || 'V1preview') + '）：'));
+      const altLink = linkEl(vAlt.url, '在合集里打开', '');
+      if (altLink) alt.appendChild(altLink);
+      art.appendChild(alt);
+    }
+    plates.push(art);
+  }
+
+  if (v3d) {
+    const isLive = v3d.status === 'live';
+    const art = el('article', 'plate plate--compact');
+    art.id = 'case-returnlog-3d';
+    art.dataset.group = p.group || 'play';
+    art.appendChild(plateTopEl(nextIdx(), v3d.status || 'local', v3d.proof, v3d.proofUrl));
+
+    const header = el('div', 'plate__header');
+    const titleBox = el('div');
+    titleBox.appendChild(el('h3', 'plate__title', '新返航录 · 3D'));
+    titleBox.appendChild(el('p', 'plate__tagline', '与 2.5D 共用规则与数据真源的 3D 延伸版。'));
+    header.appendChild(titleBox);
+    art.appendChild(header);
+
+    art.appendChild(el('p', 'plate__lead', escapeHtml(v3d.desc || '')));
+    if (!isLive) {
+      art.appendChild(demoSlotEl());
+    } else {
+      const foot = el('div', 'plate__foot');
+      const acts = el('div', 'actions');
+      const liveBtn = linkEl(v3d.url, '打开 3D Web 预览', 'btn btn--solid');
+      if (liveBtn) acts.appendChild(liveBtn);
+      foot.appendChild(acts);
+      if (v3d.proofUrl) {
+        const ls = el('div', 'links');
+        const repo = linkEl(v3d.proofUrl, 'GitHub 3D 分支', '');
+        if (repo) ls.appendChild(repo);
+        foot.appendChild(ls);
+      }
+      art.appendChild(foot);
+    }
+    plates.push(art);
+  }
+  return plates;
+}
+
+function casePlate(p, nextIdx) {
+  const art = el('article', 'plate');
+  art.id = 'case-' + p.id;
+  art.dataset.group = p.group || 'tools';
+  art.appendChild(plateTopEl(nextIdx(), p.status || 'live', p.proof, p.proofUrl));
+
+  const header = el('div', 'plate__header');
+  const titleBox = el('div');
+  titleBox.appendChild(el('h3', 'plate__title', escapeHtml(p.name)));
+  titleBox.appendChild(el('p', 'plate__tagline', escapeHtml(p.tagline || '')));
+  header.appendChild(titleBox);
+  const tg = tagsEl(p.tags); if (tg) header.appendChild(tg);
+  art.appendChild(header);
+
+  if (p.lead) art.appendChild(el('p', 'plate__lead', escapeHtml(p.lead)));
+
+  if (p.layout === 'split') {
+    const split = el('div', 'plate__split');
+    const m = mediaEl(p); if (m) split.appendChild(m);
+    const s = specEl(p.spec, false); if (s) split.appendChild(s);
+    if (split.childElementCount) art.appendChild(split);
+  } else if (p.layout === 'data') {
+    const f = figuresEl(p.figures); if (f) art.appendChild(f);
+    const m = mediaEl(p); if (m) art.appendChild(m);
+  }
+
+  const foot = el('div', 'plate__foot');
+  const acts = actionsEl(p); if (acts.childElementCount) foot.appendChild(acts);
+  const ls = linksEl(p); if (ls) foot.appendChild(ls);
+  if (foot.childElementCount) art.appendChild(foot);
+
+  return art;
+}
+
+function collectionBannerEl(p) {
+  const box = el('article', 'collection-banner');
+  box.id = 'case-' + p.id;
+  box.dataset.group = p.group || 'play';
+  const info = el('div');
+  info.appendChild(el('h3', '', escapeHtml(p.name)));
+  info.appendChild(el('p', '', escapeHtml(p.tagline || '')));
+  box.appendChild(info);
+
+  const acts = actionsEl(p);
+  if (acts.childElementCount) box.appendChild(acts);
+  return box;
+}
+
+function archiveCardEl(p) {
+  const card = el('article', 'archive-card');
+  const top = el('div');
+  const head = el('div', 'archive-card__head');
+  head.appendChild(el('h3', '', escapeHtml(p.name)));
+  if (p.proof) {
+    const pr = el('span', 'plate__proof');
+    const u = safeUrl(p.proofUrl);
+    const a = u ? linkEl(u, p.proof, '') : null;
+    if (a) pr.appendChild(a);
+    else pr.appendChild(document.createTextNode(p.proof));
+    head.appendChild(pr);
+  }
+  top.appendChild(head);
+  top.appendChild(el('p', '', escapeHtml(p.tagline || p.lead || '')));
+  card.appendChild(top);
+
+  const foot = el('div', 'archive-card__foot');
+  const acts = actionsEl(p); if (acts.childElementCount) foot.appendChild(acts);
+  const ls = linksEl(p); if (ls) foot.appendChild(ls);
+  card.appendChild(foot);
+  return card;
 }
 
 function renderCases() {
@@ -406,62 +462,81 @@ function renderCases() {
     return (a.order ?? 99) - (b.order ?? 99);
   });
 
+  let idx = 0;
+  const nextIdx = () => String(++idx).padStart(2, '0');
+
   if (works) {
     works.innerHTML = '';
     ordered.filter((p) => p.group !== 'process' && p.layout !== 'note')
       .forEach((p) => {
         if (p.layout === 'versions') {
-          featureItems(p).forEach((item) => works.appendChild(item));
+          featurePlates(p, nextIdx).forEach((plate) => works.appendChild(plate));
         } else {
-          works.appendChild(caseEl(p));
+          works.appendChild(casePlate(p, nextIdx));
         }
       });
-    const notes = ordered.filter((p) => p.group !== 'process' && p.layout === 'note');
-    if (notes.length) {
-      const wrap = el('div', 'notes');
-      notes.forEach((p) => wrap.appendChild(noteEl(p)));
-      works.appendChild(wrap);
-    }
+    ordered.filter((p) => p.group !== 'process' && p.layout === 'note')
+      .forEach((p) => works.appendChild(collectionBannerEl(p)));
   }
+
   if (proc) {
     proc.innerHTML = '';
-    proc.className = 'notes';
-    ordered.filter((p) => p.group === 'process').forEach((p) => proc.appendChild(noteEl(p)));
+    ordered.filter((p) => p.group === 'process')
+      .forEach((p) => proc.appendChild(archiveCardEl(p)));
   }
 }
 
-/* ---------- 核对记录与验收章：数字全部从数据算 ---------- */
+/* ---------- 类别筛选 ---------- */
+function bindFilters() {
+  const bar = $('[data-filters]');
+  if (!bar) return;
+  const btns = $$('[data-filter]', bar);
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.filter;
+      btns.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      $$('.plates > article').forEach((node) => {
+        const match = target === 'all' || node.dataset.group === target;
+        node.classList.toggle('is-hidden', !match);
+      });
+    });
+  });
+}
+
+/* ---------- 核对记录：全部数字由数据实时计算 ---------- */
 function renderRecord() {
   const mount = $('[data-record]');
   const full = PROJECTS.filter((p) => p.group !== 'process' && p.layout !== 'note');
   const live = full.filter((p) => (p.status || 'live') === 'live').length;
   const games = PROJECTS.filter((p) => p.group === 'play' && p.countsAsGame).length;
-  const slots = PROJECTS.reduce((n, p) => n + (p.versions || []).filter((v) => v.status === 'local').length, 0);
+  const tools = PROJECTS.filter((p) => p.group === 'tools').length;
 
   $$('[data-count="live"]').forEach((n) => setText(n, String(live)));
-  $$('[data-count="pending"]').forEach((n) => setText(n, String(slots)));
+  $$('[data-count="games"]').forEach((n) => setText(n, String(games)));
 
   if (!mount) return;
   mount.innerHTML = '';
   const rows = [
-    { v: live, k: '在线作品', label: '本页检验项', url: '#work' },
-    { v: games, k: '可玩网页游戏', label: '各自独立域名', url: '#work' },
-    { v: slots, k: '预留槽位', label: '返航录 3D 版', url: '#case-returnlog-3d' },
-    { v: 0, k: '运行时外部依赖', label: '本站源码', url: 'https://github.com/hxj-2888/portfolio' },
+    { v: live, k: '在线独立作品', label: '查看展板', url: '#work' },
+    { v: games, k: '可玩网页游戏', label: '含 2.5D / 3D / 物理对打', url: '#work' },
+    { v: tools, k: '在线数据与行情工具', label: '落幕查与实盘终端', url: '#case-delta-force' },
+    { v: 0, k: '运行时外部依赖', label: '查看本站源码', url: 'https://github.com/hxj-2888/portfolio' },
   ];
   rows.forEach((r) => {
-    const row = el('div', 'readout__row');
-    row.appendChild(el('span', 'readout__v', String(r.v)));
-    const k = el('span', 'readout__k');
-    k.appendChild(document.createTextNode(r.k + ' '));
-    const a = linkEl(r.url, r.label, '');
-    if (a) k.appendChild(a);
-    row.appendChild(k);
-    mount.appendChild(row);
+    const item = el('div', 'ledger-item');
+    item.appendChild(el('span', 'ledger-item__v', String(r.v)));
+    item.appendChild(el('span', 'ledger-item__k', r.k));
+    const a = linkEl(r.url, r.label + ' →', 'ledger-item__link');
+    if (a) item.appendChild(a);
+    mount.appendChild(item);
   });
 }
 
-/* ---------- 预览弹窗 ---------- */
+/* ---------- 预览与二维码弹窗 ---------- */
 function openPreview(id) {
   const p = PROJECTS.find((x) => x.id === id);
   if (!p || !p.entry) return;
@@ -473,7 +548,7 @@ function openPreview(id) {
   if (p.liveUrl) { live.href = p.liveUrl; live.hidden = false; } else { live.hidden = true; }
   modal.dataset.open = 'true';
   modal.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
+  document.body.dataset.modalOpen = 'true';
   $('.modal__close', modal)?.focus();
 }
 function closePreview() {
@@ -482,17 +557,16 @@ function closePreview() {
   modal.dataset.open = 'false';
   modal.setAttribute('aria-hidden', 'true');
   $('#pmFrame').src = 'about:blank';
-  document.body.style.overflow = '';
+  delete document.body.dataset.modalOpen;
 }
 
-/* ---------- 二维码弹窗 ---------- */
 function showQr(src, title) {
   const modal = $('#qrModal');
   setText($('#qrTitle'), title);
   $('#qrImg').src = src;
   modal.dataset.open = 'true';
   modal.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
+  document.body.dataset.modalOpen = 'true';
   $('.modal__close', modal)?.focus();
 }
 function closeQr() {
@@ -501,7 +575,7 @@ function closeQr() {
   modal.dataset.open = 'false';
   modal.setAttribute('aria-hidden', 'true');
   $('#qrImg').src = '';
-  document.body.style.overflow = '';
+  delete document.body.dataset.modalOpen;
 }
 
 document.addEventListener('keydown', (e) => {
@@ -521,20 +595,19 @@ $$('.modal').forEach((m) => {
   m.addEventListener('click', (e) => { if (e.target === m) m.querySelector('[data-close]')?.click(); });
 });
 
-/* ---------- 复制邮箱 ---------- */
 async function copyMail(btn) {
   const text = btn.dataset.copyMail || '';
   try {
     await navigator.clipboard.writeText(text);
     setText(btn, '已复制');
-    setTimeout(() => setText(btn, '复制'), 1500);
+    setTimeout(() => setText(btn, '复制邮箱'), 1600);
   } catch (_) {
     setText(btn, '复制失败');
-    setTimeout(() => setText(btn, '复制'), 1500);
+    setTimeout(() => setText(btn, '复制邮箱'), 1600);
   }
 }
 
-/* ---------- 导航：当前分区 ---------- */
+/* ---------- 导航高亮 ---------- */
 function bindNav() {
   const nav = $('[data-section-nav]');
   if (!nav) return;
@@ -548,11 +621,11 @@ function bindNav() {
       if (!entry.isIntersecting) return;
       links.forEach((a) => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + entry.target.id)));
     });
-  }, { rootMargin: '-45% 0px -50% 0px' });
+  }, { rootMargin: '-40% 0px -52% 0px' });
   sections.forEach((s) => io.observe(s));
 }
 
-/* ---------- 多视角演示：三条视频同一场，切换时只播当前视角 ---------- */
+/* ---------- 多视角演示与视口视频控制 ---------- */
 function bindDemoViews() {
   const viewer = $('.media-viewer');
   if (!viewer) return;
@@ -569,7 +642,7 @@ function bindDemoViews() {
         if (pr && typeof pr.catch === 'function') pr.catch(() => {});
       } else {
         v.pause();
-        if (v.readyState > 0) { try { v.currentTime = 0; } catch (_) { /* 不可 seek */ } }
+        if (v.readyState > 0) { try { v.currentTime = 0; } catch (_) {} }
       }
     });
     tabs.forEach((t, i) => t.setAttribute('aria-selected', String(i === index)));
@@ -577,8 +650,8 @@ function bindDemoViews() {
 
   tabs.forEach((t, i) => t.addEventListener('click', () => show(i)));
   tabs.forEach((t, i) => t.addEventListener('keydown', (e) => {
-    const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1
-      : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1
+      : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
     if (!d) return;
     e.preventDefault();
     const next = tabs[(i + d + tabs.length) % tabs.length];
@@ -588,7 +661,6 @@ function bindDemoViews() {
   show(0);
 }
 
-/* ---------- 面板里的演示视频：进视口才播，离开即停 ---------- */
 function bindDemoVideos() {
   const vids = $$('video[data-demo-video]');
   if (!vids.length) return;
@@ -601,17 +673,18 @@ function bindDemoVideos() {
   if (!('IntersectionObserver' in window)) { vids.forEach(play); return; }
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => { e.isIntersecting ? play(e.target) : e.target.pause(); });
-  }, { threshold: 0.35 });
+  }, { threshold: 0.3 });
   vids.forEach((v) => io.observe(v));
 }
 
-/* ---------- 数据加载：内联优先，fetch 只兜底 ---------- */
+/* ---------- 数据加载 ---------- */
 function applyData(data) {
   PROJECTS = (data.projects || []).slice().sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
   renderSampleTabs();
   renderCases();
   renderRecord();
   bindStage();
+  bindFilters();
   bindDemoVideos();
   bindDemoViews();
 }
@@ -620,7 +693,8 @@ function readInlineData() {
   const node = document.getElementById('projects-data');
   if (!node) return null;
   try {
-    return JSON.parse(node.textContent);
+    const parsed = JSON.parse(node.textContent);
+    return parsed && Array.isArray(parsed.projects) ? parsed : null;
   } catch (err) {
     console.warn('[site] projects-data 内联块解析失败', err);
     return null;
@@ -647,7 +721,7 @@ function showDataError(err) {
   if (!mount) return;
   mount.innerHTML = '';
   const p = el('p', 'data-error');
-  p.appendChild(document.createTextNode('作品数据没有加载出来。检查网络后重试。'));
+  p.appendChild(document.createTextNode('作品数据没有加载出来，请检查网络后重试。'));
   const b = el('button');
   b.type = 'button';
   b.appendChild(document.createTextNode('重新加载'));
