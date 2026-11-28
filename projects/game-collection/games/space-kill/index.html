@@ -149,12 +149,8 @@
     <div id="p-pop" class="hidden"></div>
     <div id="dev-chip" class="devchip hidden">DEV 已开启 · 展开总览</div>
 
-    <!-- 竖屏提示（v35 移动端适配）：竖屏放不下三栏，明确引导旋转而非硬塞一套劣化布局 -->
-    <div id="rot-hint" aria-live="polite">
-      <div class="rot-ico">📱↻</div>
-      <b>请横屏游玩</b>
-      <span>竖屏无法容纳三栏布局，旋转手机后即可进入对局</span>
-    </div>
+    <!-- 非强制横屏建议（原全屏死遮罩已移除，不再阻断竖屏访问） -->
+    <div id="rot-hint" aria-live="polite" hidden></div>
 
     <!-- 〔42〕扫码下载浮层已移除（游戏内不做分发下载），对应 assets/qr/ 与 openApkQr 一并退役 -->
 
