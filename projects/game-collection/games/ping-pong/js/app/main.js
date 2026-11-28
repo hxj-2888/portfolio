@@ -354,6 +354,8 @@
     PPD.setStatus('安卓版联机：公网（Cloudflare）');
   }
   refreshNetModeBtn();
+  // 页面加载即测两条线路，避免用户首次点「建房/加入」时测速还没完成而选错线路。
+  if (PPD.netMeasureLines) PPD.netMeasureLines();
 
   // ---------- 设置面板（主页与比赛页右上角 ⚙）：判定虚线 / 背景音乐 / 游戏音效 ----------
   // 音量滑杆的百分比标签（滑杆 value 0~100 → 显示 N%）
@@ -637,6 +639,24 @@
     }
   }
   window.addEventListener('resize', () => { PPD.resize(); });
+  window.addEventListener('orientationchange', () => {
+    PPD.resize();
+    setTimeout(() => { PPD.resize(); }, 140);
+  });
+  // 非强制横屏建议浮条关闭交互（本会话记住）
+  const orientHint = document.getElementById('rotateMask');
+  const orientClose = document.getElementById('rotateHintClose');
+  try {
+    if (orientHint && sessionStorage.getItem('ppd_orient_hint_off') === '1') {
+      orientHint.classList.add('dismissed');
+    }
+  } catch (_) {}
+  if (orientClose && orientHint) {
+    orientClose.addEventListener('click', () => {
+      orientHint.classList.add('dismissed');
+      try { sessionStorage.setItem('ppd_orient_hint_off', '1'); } catch (_) {}
+    });
+  }
   PPD.resize();
   PPD.startLoop();
   PPD.ui.hudP1.textContent = '玩家1';

@@ -1,7 +1,8 @@
 /* ============================================================
  * app/home.js — 场景化主页（P1 2026-10-24）
  * canvas 菜单场景之上的 DOM 浮层交互：
- *   模式状态机（右三通道选中，哨子开局，默认单机·当前难度）
+ *   模式状态机（右三通道选中，哨子开局，默认单机·当前难度；
+ *     哨子下方的切换按钮 backToAI 可取消通道选中，回到默认人机——2026-11-15）
  *   球员名字牌跟随（读 PPD.app.menuProj，由 renderMenuScene 每帧投影）
  *   球员编辑弹层（mode-aware：人机=难度 / 无尽=关卡 / 其余=改名换衣）
  *   球衣染色层（--me/--foe）、撞色互换、首访引导气泡、主页 toast 自动淡出
@@ -18,6 +19,7 @@
     tagMe: $('tagMe'), tagFoe: $('tagFoe'),
     tagMeName: $('tagMeName'), tagFoeName: $('tagFoeName'),
     whistle: $('btnWhistle'), whistleLabel: $('whistleLabel'),
+    aiBack: $('btnHomeAI'), aiBackLabel: $('homeAILabel'),
     chLocal: $('chLocal'), chNet: $('chNet'), chEndless: $('chEndless'),
     hint: $('homeHint'),
     mask: $('homeMask'), sheetTitle: $('sheetTitle'),
@@ -58,17 +60,30 @@
       if (b && b.classList) b.classList.toggle('on', b.dataset ? b.dataset.mode === mode : false);
     });
     if (el.whistleLabel) el.whistleLabel.textContent = mode === 'online' ? '打开联机' : '吹哨开始';
+    // 哨子下方的切换按钮：默认人机 = 低调「当前」态；选中其它通道 = 青绿高亮的回退入口
+    if (el.aiBack) {
+      const isAI = mode === 'ai';
+      el.aiBack.classList.toggle('on', isAI);
+      if (el.aiBack.setAttribute) el.aiBack.setAttribute('aria-pressed', isAI ? 'true' : 'false');
+      const mark = el.aiBack.querySelector ? el.aiBack.querySelector('.hab-mark') : null;
+      if (mark) mark.textContent = isAI ? '✓' : '↩';
+      if (el.aiBackLabel) el.aiBackLabel.textContent = isAI ? '单机对战 · 当前' : '切回单机对战（AI）';
+    }
   }
 
   function toast(msg) { if (PPD.setStatus) PPD.setStatus(msg); }
 
+  // 通道门转场句柄：误触「联机对战」后 240ms 内点「切回单机对战」也要能反悔
+  let netDoorTimer = null;
   function openNetDoor() {
     PPD.GameAudio.ensure();
     PPD.GameAudio.ui();
     // 〔2026-10-25 通道门转场〕主页浮层滑走 → 联机卡片从右侧滑入（同一世界的门）
     const menuEl = PPD.ui.menu;
     if (menuEl && menuEl.classList) menuEl.classList.add('leaving');
-    setTimeout(() => {
+    clearTimeout(netDoorTimer);
+    netDoorTimer = setTimeout(() => {
+      netDoorTimer = null;
       PPD.show(PPD.ui.netPanel, true);
       PPD.show(menuEl, false);
       if (menuEl && menuEl.classList) menuEl.classList.remove('leaving');
@@ -76,6 +91,16 @@
       if (PPD.ui.serverLine) PPD.ui.serverLine.value = PPD.app.serverLine || 'auto';
       if (PPD.netMeasureLines) PPD.netMeasureLines();
     }, 240);
+  }
+
+  // 取消在途/已开的联机通道门，让主页回到可见、未退场的常态
+  function cancelNetDoor() {
+    clearTimeout(netDoorTimer);
+    netDoorTimer = null;
+    const menuEl = PPD.ui.menu;
+    if (menuEl && menuEl.classList) menuEl.classList.remove('leaving');
+    PPD.show(PPD.ui.netPanel, false);
+    PPD.show(menuEl, true);
   }
 
   function refreshLocks() {
@@ -90,6 +115,8 @@
   }
 
   function selectMode(m) {
+    // 'ai' 是默认模式：统一走回退入口（含取消在途联机门、刷新切换按钮态）
+    if (m === 'ai') { backToAI(); return; }
     PPD.GameAudio.ensure();
     PPD.GameAudio.ui();
     if (m === 'endless' && !PPD.isHellCleared()) {
@@ -101,14 +128,32 @@
     if (m === 'online') openNetDoor(); // 通道门：点击直达联机框（双哨子准备为 P5）
   }
 
+  // ---------- 切回默认人机（2026-11-15） ----------
+  // 右三通道是单向点选：一旦选中本地/联机/无尽，哨子就一直按该模式开局，且没有
+  // 回到 ai 的入口（误触只能退出重进）。这里只重置「模式」这一项状态：
+  // 难度 / 队伍 / 昵称 / 无尽关卡选择等设置全部保留，用户要的正是回去和不同难度 AI 对打。
+  function backToAI() {
+    PPD.GameAudio.ensure();
+    PPD.GameAudio.ui();
+    if (mode === 'ai') { toast('当前已是单机对战 · ' + diffLabel()); return; }
+    cancelNetDoor(); // 取消在途或已开的联机通道门（误触联机后立即反悔也有效）
+    closeSheet();    // 收起球员编辑弹层：其难度/关卡行是 mode-aware 的
+    closeAIW();      // 收起 AI 观战视角弹层（若开着）
+    mode = 'ai';
+    refreshChip();   // chip / 三通道 .on / 切换按钮态 / 哨子文案 一处刷新
+    toast('已切回单机对战 · ' + diffLabel());
+  }
+
   [el.chLocal, el.chNet, el.chEndless].forEach((b) => {
     if (b) b.addEventListener('click', () => selectMode(b.dataset.mode));
   });
+  if (el.aiBack) el.aiBack.addEventListener('click', backToAI);
 
   el.whistle.addEventListener('click', () => {
     PPD.GameAudio.ensure();
     PPD.GameAudio.ui();
     closeSheet();
+    // 已解除横屏强制锁定：竖屏与横屏均可自由开玩，用户旋转手机时自动切换画布
     // 联机通道门：直达联机框（对局建立时由 startOnlineGame 播转场），不在此处套转场
     if (mode === 'online') { openNetDoor(); return; }
     // P2 拨开式转场：浮层退场 → 短黑屏 → 纸张从中缝拨开露出带观众的比赛画面
@@ -403,6 +448,7 @@
     get mode() { return mode; },
     get endlessSel() { return endlessSel; },
     selectMode,
+    backToAI,
     openSheet,
     closeSheet,
     refreshChip,

@@ -1636,13 +1636,42 @@ input[type="range"]:focus-visible,
   border: 1px solid rgba(0, 229, 176, 0.28);
 }
 
+/* 底部中央 dock：哨子 + 正下方的模式切换（2026-11-15）。
+   同一列 flex 让按钮永远贴在哨子下方，且哨子标签变长时不会互相压叠。 */
+.home-dock {
+  position: absolute; left: 50%; bottom: max(2.2vh, 14px);
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+
 /* 哨子：整页唯一会呼吸的元素（青绿强调） */
 .whistle {
-  position: absolute; left: 50%; bottom: max(2.2vh, 14px); transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   background: none; border: none; color: var(--text-1); cursor: pointer;
   font-size: 13px; font-weight: 700; letter-spacing: 0.06em;
 }
+
+/* 模式切换（哨子正下方）：点它取消右三通道选中，回到默认「单机对战 · AI」。
+   非人机模式时青绿点亮成明确的回退入口；已在人机模式则低调显示「当前」，不抢哨子的强调。 */
+.home-ai-back {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 16px; min-height: 36px; border-radius: 999px; white-space: nowrap;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.04em;
+  color: var(--primary-100);
+  background: rgba(6, 10, 18, 0.78);
+  border: 1px solid rgba(0, 229, 176, 0.55);
+  box-shadow: 0 0 12px rgba(0, 229, 176, 0.12);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, opacity 0.16s;
+}
+.home-ai-back .hab-mark { font-size: 13px; line-height: 1; }
+.home-ai-back:hover { background: rgba(0, 229, 176, 0.18); border-color: var(--primary-100); }
+.home-ai-back:active { transform: scale(0.97); }
+.home-ai-back.on {
+  color: var(--text-2); background: rgba(6, 10, 18, 0.6);
+  border-color: rgba(255, 255, 255, 0.22); box-shadow: none;
+}
+.home-ai-back.on:hover { color: var(--text-1); border-color: rgba(255, 255, 255, 0.4); }
 .whistle .ring {
   width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center;
   border: 2px solid var(--primary-100); color: var(--primary-100);
@@ -1663,7 +1692,8 @@ input[type="range"]:focus-visible,
 
 /* 首访引导气泡 */
 .home-hint {
-  position: absolute; left: 50%; bottom: calc(max(2.2vh, 14px) + 108px); transform: translateX(-50%);
+  /* +158px：哨子(≈92) + dock 间距(10) + 模式切换(36) + 气泡余量，避免压在切换按钮上 */
+  position: absolute; left: 50%; bottom: calc(max(2.2vh, 14px) + 158px); transform: translateX(-50%);
   padding: 9px 16px; border-radius: 12px; font-size: 13px; color: var(--text-1);
   background: rgba(6, 10, 18, 0.88); border: 1px solid var(--line-2);
   cursor: pointer; white-space: nowrap;
@@ -1736,20 +1766,62 @@ body[data-icon-style="alt"] .settings-btn svg { width: 20px; height: 20px; displ
  * 〔P1-b 横屏化〕竖屏旋转遮罩：手机竖屏（粗指针 + 窄竖屏）全屏提示旋转；
  * 桌面窄窗（细指针）不触发。APK 侧由 AndroidManifest sensorLandscape 锁横屏。
  * ============================================================ */
-.rotate-mask {
-  position: fixed; inset: 0; z-index: 200; display: none;
-  flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-  background: #050a14; color: var(--text-1); text-align: center;
+.rotate-mask.orient-hint {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: none;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 7px 12px 7px 14px;
+  border-radius: 999px;
+  background: rgba(6, 10, 18, 0.9);
+  border: 1px solid rgba(0, 229, 176, 0.45);
+  color: var(--primary-100);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  white-space: nowrap;
 }
-.rotate-mask .rm-icon { font-size: 44px; line-height: 1; animation: rm-tilt 1.8s ease-in-out infinite; }
-.rotate-mask .rm-text { font-size: 16px; font-weight: 700; line-height: 1.7; color: var(--text-2); letter-spacing: 1px; }
-@keyframes rm-tilt {
-  0%, 18% { transform: rotate(0deg); }
-  55%, 82% { transform: rotate(-90deg); }
-  100% { transform: rotate(-90deg); }
+.rotate-mask.orient-hint .rm-text {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--primary-100);
+  letter-spacing: 0.4px;
 }
-@media (orientation: portrait) and (max-width: 560px) and (pointer: coarse) {
-  .rotate-mask { display: flex; }
+.rotate-mask.orient-hint .rm-close {
+  background: none;
+  border: 0;
+  color: var(--text-2);
+  font-size: 16px;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+.rotate-mask.orient-hint .rm-close:hover { color: var(--text-1); }
+@media (orientation: portrait) and (max-width: 640px) and (pointer: coarse) {
+  .rotate-mask.orient-hint:not(.dismissed) { display: flex; }
+}
+@media (orientation: landscape) {
+  .rotate-mask.orient-hint { display: none !important; }
+}
+
+/* 手机竖屏主页舞台与两侧铭牌防重叠适配 */
+@media (orientation: portrait) and (max-width: 560px) {
+  .home-side { width: clamp(92px, 28vw, 132px); }
+  .home-side .plate { padding: 10px 10px; gap: 6px; }
+  .home-side .plate b { font-size: 13px; }
+  .home-chip { font-size: 11.5px; padding: 5px 10px; max-width: calc(100vw - 24px); }
+  .home-player { width: 92px; height: 164px; }
+  .whistle .ring { width: 60px; height: 60px; }
+  .whistle svg { width: 30px; height: 30px; }
+  .home-hint { bottom: calc(max(2.2vh, 14px) + 144px); font-size: 12px; padding: 7px 12px; }
+} /* 网页版解绑强制竖屏遮罩，利于宣传预览与开玩；APK 仍由 AndroidManifest 锁横屏 */
 }
 
 /* 手机端（竖屏临时压缩；全面横屏化与旋转遮罩在 P1 后续批次） */
@@ -1762,6 +1834,9 @@ body[data-icon-style="alt"] .settings-btn svg { width: 20px; height: 20px; displ
   .home-chip { font-size: 12px; padding: 6px 10px; }
   .home-tag { font-size: 12px; padding: 4px 9px; }
   .home-player { width: 110px; height: 200px; }
+  /* 窄屏：模式切换收窄，避免与两侧铭牌抢水平空间 */
+  .home-ai-back { font-size: 11px; padding: 7px 12px; min-height: 32px; }
+  .home-hint { bottom: calc(max(2.2vh, 14px) + 150px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .whistle .ring, .home-hint { animation: none !important; }
@@ -1802,6 +1877,7 @@ body[data-icon-style="alt"] .settings-btn svg { width: 20px; height: 20px; displ
 .home-stage.leaving .home-side.left .plate { transform: translateX(-130%); opacity: 0; }
 .home-stage.leaving .home-side.right .plate { transform: translateX(130%); opacity: 0; }
 .home-stage.leaving .whistle,
+.home-stage.leaving .home-ai-back,
 .home-stage.leaving .home-chip,
 .home-stage.leaving .home-player,
 .home-stage.leaving .home-hint { opacity: 0; transition: opacity 0.16s; pointer-events: none; }
@@ -1972,3 +2048,43 @@ body[data-icon-style="alt"] .settings-btn svg { width: 20px; height: 20px; displ
   color: var(--primary-100); background: var(--primary-08);
   border-radius: 999px; padding: 3px 10px;
 }
+
+/* ============================================================
+   进场加载门（2026-11-15）：图像 + 音频全部就绪前盖住主菜单
+   ============================================================ */
+.boot-load {
+  position: fixed; inset: 0; z-index: 2147483000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 42%, #12203a 0%, #050a14 72%);
+  color: #eef2f8;
+  font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+  transition: opacity 0.35s ease;
+}
+.boot-load[hidden] { display: none; }
+.boot-load.is-done { opacity: 0; pointer-events: none; }
+.boot-card { width: min(420px, 88vw); text-align: center; }
+.boot-kicker { font-size: 10px; letter-spacing: 4px; color: var(--primary-100); opacity: 0.8; }
+.boot-card h1 {
+  margin: 8px 0 0; font-size: clamp(28px, 6vw, 42px); font-weight: 700;
+  letter-spacing: 10px; color: #f4fbff; text-shadow: 0 0 28px rgba(0, 229, 176, 0.25);
+}
+.boot-bar {
+  height: 6px; margin: 26px 0 12px; border-radius: 3px; overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+}
+.boot-bar i {
+  display: block; width: 0; height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--primary-100), #8ef0ff);
+  transition: width 0.18s ease;
+}
+.boot-text { min-height: 20px; font-size: 12px; line-height: 1.7; color: #8ea6bf; }
+.boot-load.ok .boot-text { color: var(--primary-100); }
+.boot-load.bad .boot-text { color: #ff9a90; }
+.boot-load.bad .boot-bar i { background: #e0574f; }
+.boot-retry {
+  margin-top: 14px; padding: 9px 22px; border-radius: 9px; cursor: pointer;
+  border: 1px solid rgba(0, 229, 176, 0.55);
+  background: rgba(0, 229, 176, 0.12); color: #bff7e8; font: 12px/1 inherit;
+}
+.boot-lock { overflow: hidden; }

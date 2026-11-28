@@ -74,7 +74,7 @@
       "hue": "pingpong",
       "layout": "split",
       "status": "live",
-      "proof": "3.6.0 · code 37",
+      "proof": "3.6.2 · code 39",
       "proofUrl": "https://github.com/hxj-2888/ping-pong-duel",
       "name": "乒乓对决",
       "tagline": "ITTF 标准球台的真实物理乒乓球。",
@@ -112,7 +112,7 @@
         },
         {
           "k": "安卓",
-          "v": "3.6.0 · versionCode 37",
+          "v": "3.6.2 · versionCode 39",
           "mono": true
         }
       ],
@@ -156,7 +156,7 @@
       ],
       "qr": {
         "src": "assets/qr/ping-pong.png",
-        "title": "乒乓对决 v3.6.0 · 扫码下载安卓安装包"
+        "title": "乒乓对决 v3.6.2 · 扫码下载安卓安装包"
       },
       "source": {
         "type": "local",
@@ -172,7 +172,7 @@
       "hue": "return",
       "layout": "versions",
       "status": "live",
-      "proof": "V1.0",
+      "proof": "V1.1",
       "proofUrl": "https://github.com/hxj-2888/returnlog",
       "name": "新返航录",
       "tagline": "15 人实时对抗（经典 12v3 / 盲鬼 11v4）。",
@@ -191,9 +191,9 @@
         {
           "name": "经典 2.5D 版",
           "status": "live",
-          "desc": "当前主线（V1.0），经典局 12 人类 vs 3 内鬼 / 盲鬼局 11 人类 vs 4 异形，有网页版与安卓包。",
+          "desc": "当前主线（V1.1），经典局 12 人类 vs 3 内鬼 / 盲鬼局 11 人类 vs 4 异形，有网页版与安卓包，支持横竖屏自由切换。",
           "url": "https://returnlog.pages.dev",
-          "proof": "V1.0",
+          "proof": "V1.1",
           "proofUrl": "https://github.com/hxj-2888/returnlog"
         },
         {
@@ -201,7 +201,7 @@
           "status": "live",
           "desc": "Godot 4.6 3D 延伸版，与 2.5D 共用规则与数据真源，已部署 Web 预览版。",
           "url": "https://returnlog-3d.pages.dev",
-          "proof": "V1P-0.3 · Godot 4.6",
+          "proof": "V0.2 · Godot 4.6",
           "proofUrl": "https://github.com/hxj-2888/returnlog/tree/3d"
         },
         {

@@ -12,6 +12,16 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- 进场加载门：图像与音频全部就绪前盖住主菜单（boot-loader.js 控制；?boot=off 跳过） -->
+  <div id="bootLoad" class="boot-load" role="status" aria-live="polite">
+    <div class="boot-card">
+      <div class="boot-kicker">PING PONG DUEL</div>
+      <h1>乒乓对决</h1>
+      <div class="boot-bar"><i id="bootBar"></i></div>
+      <div class="boot-text" id="bootText">正在加载素材…</div>
+      <button class="boot-retry" id="bootRetry" type="button" hidden>重试</button>
+    </div>
+  </div>
   <canvas id="game"></canvas>
 
   <!-- 主菜单（P1 场景化主页）：canvas 菜单场景（两球员预备+聚光灯+蓝球台，loop 菜单分支渲染）打底，
@@ -71,11 +81,19 @@
       </button>
     </nav>
 
-    <!-- 哨子：整页唯一会呼吸的元素，按当前模式开局 -->
-    <button id="btnWhistle" class="whistle" type="button" aria-label="吹哨开始">
-      <span class="ring" data-icon="whistle"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="29" r="11"/><path d="M27 21l16-7v11l-13 7"/><circle cx="17" cy="29" r="2.5"/></svg></span>
-      <span id="whistleLabel">吹哨开始</span>
-    </button>
+    <!-- 底部中央：哨子（整页唯一会呼吸的元素，按当前模式开局）+ 正下方的模式切换。
+         〔2026-11-15〕右三通道是单向点选，误触本地/联机/无尽后无法回到默认人机；
+         这个按钮统一取消其它通道的选中态，回到「单机对战 · 当前难度」（难度/队伍/昵称保留）。 -->
+    <div id="homeDock" class="home-dock">
+      <button id="btnWhistle" class="whistle" type="button" aria-label="吹哨开始">
+        <span class="ring" data-icon="whistle"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="29" r="11"/><path d="M27 21l16-7v11l-13 7"/><circle cx="17" cy="29" r="2.5"/></svg></span>
+        <span id="whistleLabel">吹哨开始</span>
+      </button>
+      <button id="btnHomeAI" class="home-ai-back on" type="button" aria-pressed="true" aria-label="切回单机对战（AI 对战）">
+        <span class="hab-mark" aria-hidden="true">✓</span>
+        <span id="homeAILabel">单机对战 · 当前</span>
+      </button>
+    </div>
 
     <!-- 首访引导气泡（localStorage 记忆一次性） -->
     <div id="homeHint" class="home-hint" hidden>点球员可改名 / 换衣 / 选难度</div>
@@ -153,8 +171,8 @@
 
     <!-- 手机端：下载安卓版 APK（国内用户直接安装；APK 内不显示） -->
     <div class="row apk-row">
-      <a id="btnDownloadApk" class="btn small apk-link" href="https://ping-pong-duel.pages.dev/PingPongDuel-v360.apk" download="https://ping-pong-duel.pages.dev/PingPongDuel-v360.apk" style="display:none">📱 下载安卓版（直接安装）</a>
-      <a id="apkHelpLink" class="apk-help" href="download.html" style="display:none">下载有问题？</a>
+      <a id="btnDownloadApk" class="btn small apk-link" href="PingPongDuel-v362.apk" download="PingPongDuel-v362.apk" style="display:none">📱 下载安卓版（直接安装）</a>
+      <a id="apkHelpLink" class="apk-help" href="download" style="display:none">下载有问题？</a>
     </div>
   </div>
 
@@ -669,10 +687,10 @@
     <div id="replayStatus" class="replay-status"></div>
   </div>
 
-  <!-- 竖屏旋转遮罩（P1-b 横屏化）：手机竖屏持机时提示旋转；纯 CSS 媒体查询（粗指针+窄竖屏）控制显隐，桌面窄窗不受影响 -->
-  <div id="rotateMask" class="rotate-mask" aria-hidden="true">
-    <div class="rm-icon">📱</div>
-    <div class="rm-text">请旋转手机<br>横屏游玩</div>
+  <!-- 推荐横屏轻量浮条（非强制、不阻断操作、旋转手机至横屏自动隐藏、可手动关闭） -->
+  <div id="rotateMask" class="rotate-mask orient-hint" role="status" aria-live="polite">
+    <span class="rm-text">横屏视野更佳，旋转手机自动切换</span>
+    <button type="button" id="rotateHintClose" class="rm-close" aria-label="关闭横屏建议">×</button>
   </div>
 
   <!-- 拨开式转场（P2）：开局时短暂黑屏 → 两片黑幕像纸张从中缝向左右拨开，露出已坐满观众的比赛画面；
@@ -718,5 +736,7 @@
   <audio id="applauseAudio" preload="auto" style="display:none"></audio>
   <!-- PWA：注册 Service Worker（仅 https/localhost 生效；http 的 ECS 端自动跳过，不影响游玩） -->
   <script src="js/boot.js"></script>
+  <!-- 进场加载门：最后加载，等所有模块就绪后再决定主菜单是否可交互 -->
+  <script src="js/boot-loader.js"></script>
 </body>
 </html>
