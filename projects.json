@@ -184,8 +184,8 @@
       ],
       "thumbnail": "assets/projects/returnlog.png",
       "demo": {
-        "src": "assets/projects/returnlog-demo.webm",
-        "poster": "assets/projects/returnlog-demo-poster.jpg"
+        "src": "assets/projects/returnlog-demo.webm?v=20261216b",
+        "poster": "assets/projects/returnlog-demo-poster.jpg?v=20261216b"
       },
       "versions": [
         {
