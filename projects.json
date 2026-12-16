@@ -172,7 +172,7 @@
       "hue": "return",
       "layout": "versions",
       "status": "live",
-      "proof": "V2.2.1",
+      "proof": "V2.4",
       "proofUrl": "https://github.com/hxj-2888/returnlog",
       "name": "新返航录",
       "tagline": "15 人实时对抗（经典 12v3 / 盲鬼 11v4）。",
@@ -191,9 +191,9 @@
         {
           "name": "经典 2.5D 版",
           "status": "live",
-          "desc": "当前主线（V2.2.1），经典局 12 人类 vs 3 内鬼 / 盲鬼局 11 人类 vs 4 内鬼，有网页版、Windows 客户端与安卓包，支持横竖屏自由切换。",
+          "desc": "当前主线（V2.4 · 新增人类/内鬼双线新手教程），经典局 12 人类 vs 3 内鬼 / 盲鬼局 11 人类 vs 4 内鬼，有网页版、Windows 客户端与安卓包，支持横竖屏自由切换。",
           "url": "https://returnlog.pages.dev",
-          "proof": "V2.2.1",
+          "proof": "V2.4",
           "proofUrl": "https://github.com/hxj-2888/returnlog"
         },
         {
