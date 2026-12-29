@@ -172,29 +172,29 @@
       "hue": "return",
       "layout": "versions",
       "status": "live",
-      "proof": "V2.4.1",
-      "proofUrl": "https://github.com/hxj-2888/returnlog",
+      "proof": "V3.6",
+      "proofUrl": "https://github.com/hxj-2888/returnlog/releases/tag/returnlog-v3.6",
       "name": "新返航录",
-      "tagline": "15 人实时对抗（经典 12v3 / 盲鬼 11v4）。",
-      "lead": "AI 会推理，也会撒谎。规则写在正文里，代码与测试断言逐条对到条款号上。",
+      "tagline": "太空船社交推理与多模式实时对抗",
+      "lead": "14 名认知 AI 共享视野与听觉真源，涵盖经典推理、盲鬼、生化、探险、人类守卫核心、热点争夺、护送与爆破。V3.6 重做生化积分商城、三栏投掷与僵尸三档进化，提供网页、Windows EXE 与安卓安装包。",
       "tags": [
-        "实时对抗",
-        "AI 认知",
-        "同源契约"
+        "社交推理",
+        "多模式对抗",
+        "AI 认知"
       ],
       "thumbnail": "assets/projects/returnlog.png",
       "demo": {
-        "src": "assets/projects/returnlog-demo.webm?v=20261216b",
-        "poster": "assets/projects/returnlog-demo-poster.jpg?v=20261216b"
+        "src": "assets/projects/returnlog-demo.mp4?v=20261229v36",
+        "poster": "assets/projects/returnlog-demo-poster.jpg?v=20261229v36"
       },
       "versions": [
         {
           "name": "经典 2.5D 版",
           "status": "live",
-          "desc": "当前主线（V2.4.1 · 新增人类/内鬼双线教程与子教程专项），经典局 12 人类 vs 3 内鬼 / 盲鬼局 11 人类 vs 4 内鬼，有网页版、Windows 客户端与安卓包，支持横竖屏自由切换。",
+          "desc": "当前主线 V3.6（Android 3.6.0 · versionCode 6）：涵盖经典局与盲鬼局推理、生化模式（积分商城、三栏投掷、英雄强化与僵尸三档进化）、探险、人类守卫核心、热点争夺、护送 VIP 与爆破；竞技对抗支持 5v5/6v6/7v7，敌我 AI 三档难度组合与四档掩体视线/弹道判定，提供网页、Windows EXE 与安卓 APK。",
           "url": "https://returnlog.pages.dev",
-          "proof": "V2.4.1",
-          "proofUrl": "https://github.com/hxj-2888/returnlog"
+          "proof": "V3.6",
+          "proofUrl": "https://github.com/hxj-2888/returnlog/releases/tag/returnlog-v3.6"
         },
         {
           "name": "3D 版",
@@ -214,18 +214,18 @@
       ],
       "spec": [
         {
-          "k": "规则条款",
-          "v": "260 条",
+          "k": "对局与视野",
+          "v": "社会推理 / 生化 / 战术竞技多模式 · 明亮/正常/迷雾 3 档视野",
+          "mono": false
+        },
+        {
+          "k": "双端版本",
+          "v": "V3.6 · Android 3.6.0 (versionCode 6) / Windows 3.6.0",
           "mono": true
         },
         {
-          "k": "测试锚点",
-          "v": "274 个 · 已覆盖 102 条",
-          "mono": true
-        },
-        {
-          "k": "离线模拟",
-          "v": "10,000 局完整对局",
+          "k": "安装包分发",
+          "v": "Pages 直下 EXE/APK（R2）· GitHub Release returnlog-v3.6",
           "mono": true
         }
       ],
@@ -245,19 +245,19 @@
           "icon": "github"
         },
         {
-          "label": "Windows 客户端 (.exe)",
+          "label": "Windows 客户端 V3.6 (.exe)",
           "url": "https://returnlog.pages.dev/download/ReturnLog.exe",
           "icon": "doc"
         },
         {
-          "label": "安卓安装包 (.apk)",
+          "label": "安卓安装包 3.6.0 (.apk)",
           "url": "https://returnlog.pages.dev/download/ReturnLog.apk",
           "icon": "doc"
         }
       ],
       "qr": {
         "src": "assets/qr/returnlog.png",
-        "title": "新返航录 · 扫码下载安卓安装包"
+        "title": "新返航录 V3.6 · 扫码下载安卓安装包"
       }
     },
     {
