@@ -172,29 +172,29 @@
       "hue": "return",
       "layout": "versions",
       "status": "live",
-      "proof": "V3.6",
-      "proofUrl": "https://github.com/hxj-2888/returnlog/releases/tag/returnlog-v3.6",
+      "proof": "V4.1",
+      "proofUrl": "https://github.com/hxj-2888/returnlog/releases/tag/returnlog-v4.1",
       "name": "新返航录",
       "tagline": "太空船社交推理与多模式实时对抗",
-      "lead": "14 名认知 AI 共享视野与听觉真源，涵盖经典推理、盲鬼、生化、探险、人类守卫核心、热点争夺、护送与爆破。V3.6 重做生化积分商城、三栏投掷与僵尸三档进化，提供网页、Windows EXE 与安卓安装包。",
+      "lead": "14 名认知 AI 共享视野与听觉真源，涵盖经典推理、盲鬼、生化、探险、人类守卫核心、热点争夺、护送与爆破。V4.1 重制第二张地图并接入掩体战术、跨门洞视野与 11 舱室分区动态光影，提供网页、Windows EXE 与安卓安装包。",
       "tags": [
         "社交推理",
         "多模式对抗",
         "AI 认知"
       ],
-      "thumbnail": "assets/projects/returnlog.png",
+      "thumbnail": "assets/projects/returnlog.webp",
       "demo": {
-        "src": "assets/projects/returnlog-demo.mp4?v=20261229v36",
-        "poster": "assets/projects/returnlog-demo-poster.jpg?v=20261229v36"
+        "src": "assets/projects/returnlog-demo.mp4?v=20261230v41",
+        "poster": "assets/projects/returnlog-demo-poster.webp?v=20261230v41"
       },
       "versions": [
         {
           "name": "经典 2.5D 版",
           "status": "live",
-          "desc": "当前主线 V3.6（Android 3.6.0 · versionCode 6）：涵盖经典局与盲鬼局推理、生化模式（积分商城、三栏投掷、英雄强化与僵尸三档进化）、探险、人类守卫核心、热点争夺、护送 VIP 与爆破；竞技对抗支持 5v5/6v6/7v7，敌我 AI 三档难度组合与四档掩体视线/弹道判定，提供网页、Windows EXE 与安卓 APK。",
+          "desc": "当前主线 V4.1（Android 4.1.0 · versionCode 7）：第二张地图（11 舱室 / 16 门洞）全面重制，接入四级掩体战术、跨门洞视野与 11 舱室分区动态光影；涵盖经典局与盲鬼局推理、生化模式、探险、人类守卫核心、热点争夺、护送 VIP 与爆破模式，提供网页、Windows EXE 与安卓 APK。",
           "url": "https://returnlog.pages.dev",
-          "proof": "V3.6",
-          "proofUrl": "https://github.com/hxj-2888/returnlog/releases/tag/returnlog-v3.6"
+          "proof": "V4.1",
+          "proofUrl": "https://github.com/hxj-2888/returnlog/releases/tag/returnlog-v4.1"
         },
         {
           "name": "3D 版",
@@ -220,12 +220,12 @@
         },
         {
           "k": "双端版本",
-          "v": "V3.6 · Android 3.6.0 (versionCode 6) / Windows 3.6.0",
+          "v": "V4.1 · Android 4.1.0 (versionCode 7) / Windows 4.1.0",
           "mono": true
         },
         {
           "k": "安装包分发",
-          "v": "Pages 直下 EXE/APK（R2）· GitHub Release returnlog-v3.6",
+          "v": "Pages 直下 EXE/APK（R2）· GitHub Release returnlog-v4.1",
           "mono": true
         }
       ],
@@ -245,19 +245,19 @@
           "icon": "github"
         },
         {
-          "label": "Windows 客户端 V3.6 (.exe)",
+          "label": "Windows 客户端 V4.1 (.exe)",
           "url": "https://returnlog.pages.dev/download/ReturnLog.exe",
           "icon": "doc"
         },
         {
-          "label": "安卓安装包 3.6.0 (.apk)",
+          "label": "安卓安装包 4.1.0 (.apk)",
           "url": "https://returnlog.pages.dev/download/ReturnLog.apk",
           "icon": "doc"
         }
       ],
       "qr": {
-        "src": "assets/qr/returnlog.png",
-        "title": "新返航录 V3.6 · 扫码下载安卓安装包"
+        "src": "assets/qr/returnlog.webp",
+        "title": "新返航录 V4.1 · 扫码下载安卓安装包"
       }
     },
     {
