@@ -172,11 +172,11 @@
       "hue": "return",
       "layout": "versions",
       "status": "live",
-      "proof": "V4.2",
-      "proofUrl": "https://github.com/hxj-2888/returnlog/releases/tag/returnlog-v4.2",
+      "proof": "V4.3",
+      "proofUrl": "https://github.com/hxj-2888/returnlog/releases/tag/returnlog-v4.3",
       "name": "新返航录",
       "tagline": "太空船社交推理与多模式实时对抗",
-      "lead": "14 名认知 AI 共享视野与听觉真源，涵盖经典推理、盲鬼、生化、人类守卫核心、热点争夺、护送与爆破。V4.2 重构双战区大厅（上层舰岛 DECK 01 / 下层战区 DECK 02），接入 Map 2 近景背景、厚墙封堵与碰撞收束，新玩家默认 WASD 操控与低难度 AI，提供网页、Windows EXE 与安卓安装包。",
+      "lead": "14 名认知 AI 共享视野与听觉真源，涵盖经典推理、盲鬼、生化、人类守卫核心、热点争夺、护送与爆破。V4.3 完善护送 VIP 平衡：全 11 舱单圈路线、博士 3.0 格/秒与 4.5 格护航光环每秒 +1 积分；双战区大厅、Map 2 近景背景与新玩家默认 WASD / 低难度 AI 一并保留，提供网页、Windows EXE 与安卓安装包。",
       "tags": [
         "社交推理",
         "多模式对抗",
@@ -191,10 +191,10 @@
         {
           "name": "经典 2.5D 版",
           "status": "live",
-          "desc": "当前主线 V4.2（Android 4.2.0 · versionCode 8）：双战区大厅（上层舰岛推理/生化 · 下层战区建制军对反叛军热点争夺/爆破/核心守卫/护送），Map 2 接入近景船体背景与厚墙封缝；新玩家默认 WASD 操控、敌我 AI 均为低难度；提供网页、Windows EXE 与安卓 APK。",
+          "desc": "当前主线 V4.3（Android 4.3.0 · versionCode 9）：护送 VIP 走完全 11 舱单圈，博士移速 3.0 格/秒，护卫在 4.5 格光环内每秒 +1 护航分；双战区大厅（上层舰岛推理/生化 · 下层战区热点争夺/爆破/核心守卫/护送）、Map 2 近景背景与默认 WASD + 低难度 AI 继续保留；提供网页、Windows EXE 与安卓 APK。",
           "url": "https://returnlog.pages.dev",
-          "proof": "V4.2",
-          "proofUrl": "https://github.com/hxj-2888/returnlog/releases/tag/returnlog-v4.2"
+          "proof": "V4.3",
+          "proofUrl": "https://github.com/hxj-2888/returnlog/releases/tag/returnlog-v4.3"
         },
         {
           "name": "3D 版",
@@ -220,12 +220,12 @@
         },
         {
           "k": "双端版本",
-          "v": "V4.2 · Android 4.2.0 (versionCode 8) / Windows 4.2.0",
+          "v": "V4.3 · Android 4.3.0 (versionCode 9) / Windows 4.3.0",
           "mono": true
         },
         {
           "k": "安装包分发",
-          "v": "Pages 直下 EXE/APK（R2）· GitHub Release returnlog-v4.2",
+          "v": "Pages 直下 EXE/APK（R2）· GitHub Release returnlog-v4.3",
           "mono": true
         }
       ],
@@ -245,19 +245,19 @@
           "icon": "github"
         },
         {
-          "label": "Windows 客户端 V4.2 (.exe)",
+          "label": "Windows 客户端 V4.3 (.exe)",
           "url": "https://returnlog.pages.dev/download/ReturnLog.exe",
           "icon": "doc"
         },
         {
-          "label": "安卓安装包 4.2.0 (.apk)",
+          "label": "安卓安装包 4.3.0 (.apk)",
           "url": "https://returnlog.pages.dev/download/ReturnLog.apk",
           "icon": "doc"
         }
       ],
       "qr": {
         "src": "assets/qr/returnlog.webp",
-        "title": "新返航录 V4.2 · 扫码下载安卓安装包"
+        "title": "新返航录 V4.3 · 扫码下载安卓安装包"
       }
     },
     {
