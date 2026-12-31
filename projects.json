@@ -172,11 +172,11 @@
       "hue": "return",
       "layout": "versions",
       "status": "live",
-      "proof": "V4.3.1",
-      "proofUrl": "https://github.com/hxj-2888/returnlog/releases/tag/returnlog-v4.3.1",
+      "proof": "V4.3.2",
+      "proofUrl": "https://github.com/hxj-2888/returnlog/releases/tag/returnlog-v4.3.2",
       "name": "新返航录",
       "tagline": "太空船社交推理与多模式实时对抗",
-      "lead": "14 名认知 AI 共享视野与听觉真源，涵盖经典推理、盲鬼、生化、人类守卫核心、热点争夺、护送与爆破。V4.3.1 完成护送达标：Map 2 全 11 舱单圈、博士 3000 血 / 2.5 格每秒、4.5 格光环每秒 +1 积分，伏击手备弹与换弹强化、手雷击退与 50% 减速；双战区大厅、Map 2 近景背景与默认 WASD / 低难度 AI 一并保留，提供网页、Windows EXE 与安卓安装包。",
+      "lead": "14 名认知 AI 共享视野与听觉真源，涵盖经典推理、盲鬼、生化、人类守卫核心、热点争夺、护送与爆破。V4.3.2 重做护送仓库阶段 AI 攻防（伏击方分侧翼机动堵截与换位、护卫按威胁扇区设防、窄道排队优化），并修复真人与人机复活落在货架边缘卡死；保留全 11 舱单圈、博士 3000 血 / 2.5 格每秒、4.5 格光环每秒 +1 积分、伏击手备弹 2 秒 +10 / 换弹 0.85 秒、手雷 4 秒恢复且 1 颗可投、命中击退与 50% 减速；双战区大厅、Map 2 近景背景与默认 WASD / 低难度 AI 一并保留，提供网页、Windows EXE 与安卓安装包。",
       "tags": [
         "社交推理",
         "多模式对抗",
@@ -191,10 +191,10 @@
         {
           "name": "经典 2.5D 版",
           "status": "live",
-          "desc": "当前主线 V4.3.1（Android 4.3.1 · versionCode 10）：护送 VIP 走完全 11 舱单圈，博士 3000 血、移速 2.5 格/秒，护卫在 4.5 格光环内每秒 +1 护航分；伏击手备弹每 2 秒 +10、换弹 0.85 秒，手雷每 4 秒恢复 1 颗且 1 颗即可投掷、命中附带击退与 50% 减速；双战区大厅与 Map 2 近景背景继续保留；提供网页、Windows EXE 与安卓 APK。",
+          "desc": "当前主线 V4.3.2（Android 4.3.2 · versionCode 11）：护送仓库阶段 AI 攻防重做——伏击方分侧翼机动堵截、按视线/掩体/射程动态换位，护卫按威胁扇区在目标舱设防并修复窄道门口拥堵；新增房间主连通域判定，修复真人与人机复活在货架/墙体边缘口袋卡死。保留全 11 舱单圈、博士 3000 血 / 2.5 格每秒、4.5 格光环每秒 +1 积分、伏击手备弹 2 秒 +10 / 换弹 0.85 秒、手雷 4 秒恢复且 1 颗可投、命中击退与 50% 减速；双战区大厅与 Map 2 近景背景继续保留；提供网页、Windows EXE 与安卓 APK。",
           "url": "https://returnlog.pages.dev",
-          "proof": "V4.3.1",
-          "proofUrl": "https://github.com/hxj-2888/returnlog/releases/tag/returnlog-v4.3.1"
+          "proof": "V4.3.2",
+          "proofUrl": "https://github.com/hxj-2888/returnlog/releases/tag/returnlog-v4.3.2"
         },
         {
           "name": "3D 版",
@@ -220,12 +220,12 @@
         },
         {
           "k": "双端版本",
-          "v": "V4.3.1 · Android 4.3.1 (versionCode 10) / Windows 4.3.1",
+          "v": "V4.3.2 · Android 4.3.2 (versionCode 11) / Windows 4.3.2",
           "mono": true
         },
         {
           "k": "安装包分发",
-          "v": "Pages 直下 EXE/APK（R2）· GitHub Release returnlog-v4.3.1",
+          "v": "Pages 直下 EXE/APK（R2）· GitHub Release returnlog-v4.3.2",
           "mono": true
         }
       ],
@@ -245,19 +245,19 @@
           "icon": "github"
         },
         {
-          "label": "Windows 客户端 V4.3.1 (.exe)",
+          "label": "Windows 客户端 V4.3.2 (.exe)",
           "url": "https://returnlog.pages.dev/download/ReturnLog.exe",
           "icon": "doc"
         },
         {
-          "label": "安卓安装包 4.3.1 (.apk)",
+          "label": "安卓安装包 4.3.2 (.apk)",
           "url": "https://returnlog.pages.dev/download/ReturnLog.apk",
           "icon": "doc"
         }
       ],
       "qr": {
         "src": "assets/qr/returnlog.webp",
-        "title": "新返航录 V4.3.1 · 扫码下载安卓安装包"
+        "title": "新返航录 V4.3.2 · 扫码下载安卓安装包"
       }
     },
     {
