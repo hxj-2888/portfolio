@@ -51,8 +51,13 @@
           "icon": "globe"
         },
         {
-          "label": "返航录 2.5D",
-          "url": "https://returnlog.pages.dev",
+          "label": "返航录 · 暗流",
+          "url": "https://returnlog-anliu.pages.dev",
+          "icon": "globe"
+        },
+        {
+          "label": "返航录 · 火并",
+          "url": "https://returnlog-huobing.pages.dev",
           "icon": "globe"
         },
         {
@@ -172,15 +177,15 @@
       "hue": "return",
       "layout": "versions",
       "status": "live",
-      "proof": "V4.9",
-      "proofUrl": "https://github.com/hxj-2888/returnlog/releases/tag/returnlog-v4.9",
+      "proof": "V4.9.5",
+      "proofUrl": "https://github.com/hxj-2888/returnlog",
       "name": "新返航录",
       "tagline": "太空船社交推理与多模式实时对抗",
-      "lead": "14 名认知 AI 共享视野与听觉真源，涵盖经典推理、盲鬼、生化、人类守卫核心、热点争夺、护送与爆破。V4.9 重做前端视觉体系（炭黑弱白令牌、全屏背包/战绩/结算、界面与地图色调回调），左轮全数值解锁，积分商城改为双弹匣 / 道具补齐 / 护甲板三件套，AI 战术化选枪与购买；护送模式博士对轻机枪减伤提高到 50%，冲锋枪优势距离与弹匣削弱，人物视觉放大 1.0 并统一倒地模型。",
+      "lead": "14 名认知 AI 共享视野与听觉真源，现已拆分为「暗流」（DECK 01 上层舰岛，30.80 MB：经典推理/盲鬼/探险/上层生化）与「火并」（DECK 02 下层战区，19.69 MB：热点争夺/爆破/核心守卫/护送/下层生化）两个独立轻量化网页站，大厅气闸一键互跳。V4.9.5 同步落地 WebP/BGM 资源瘦身、爆破模式 C4 红点携带标记与落地立体阴影、飞刀正统美术、AI 反透视视线守卫，并精简中央全息沙盘与模式选单文案。",
       "tags": [
         "社交推理",
         "多模式对抗",
-        "AI 认知"
+        "双站分包"
       ],
       "thumbnail": "assets/projects/returnlog.webp",
       "demo": {
@@ -191,10 +196,10 @@
         {
           "name": "经典 2.5D 版",
           "status": "live",
-          "desc": "当前主线 V4.9（Android 4.3.4 · versionCode 13）：经典推理 / 盲鬼 / 生化 / 探险 / 人类守卫核心 / 热点争夺 / 护送 / 爆破；V4.8–V4.9 新增积分商城三件套（双弹匣 100 / 道具补齐 100 / 护甲板 100，+15 不可回复护盾最多 2 层）、每次复活各持 1 件伤害与战术道具、AI 战术化选枪与购买、左轮全数值解锁；护送模式博士对轻机枪减伤 50%，冲锋枪优势距离 3.5m/7m、弹匣 25 发；人物视觉放大 1.0 与倒地同模型；提供网页、Windows EXE 与安卓 APK。",
-          "url": "https://returnlog.pages.dev",
-          "proof": "V4.9",
-          "proofUrl": "https://github.com/hxj-2888/returnlog/releases/tag/returnlog-v4.9"
+          "desc": "当前主线 V4.9.5（双网页分包：暗流 DECK 01 30.80 MB / 火并 DECK 02 19.69 MB，大厅气闸互跳）：上层「暗流」覆盖经典推理/盲鬼/探险/上层生化，下层「火并」覆盖热点争夺/爆破/核心守卫/护送/下层生化；含 WebP+BGM 资产瘦身、爆破 C4 携带红标与落地阴影、飞刀正统美术、AI 反透视视线守卫、积分商城三件套与 V4.9 前端视觉体系；提供双网页端、Windows EXE 与安卓 APK。",
+          "url": "https://returnlog-anliu.pages.dev",
+          "proof": "V4.9.5",
+          "proofUrl": "https://github.com/hxj-2888/returnlog"
         },
         {
           "name": "3D 版",
@@ -214,13 +219,18 @@
       ],
       "spec": [
         {
+          "k": "双站分包",
+          "v": "暗流 DECK 01（30.80 MB） / 火并 DECK 02（19.69 MB）",
+          "mono": true
+        },
+        {
           "k": "对局与视野",
-          "v": "社会推理 / 生化 / 战术竞技多模式 · 明亮/正常/迷雾 3 档视野",
+          "v": "暗流（推理/盲鬼/探险/生化）· 火并（热点/爆破/核心/护送/生化）· 3 档视野",
           "mono": false
         },
         {
-          "k": "双端版本",
-          "v": "V4.9 · Android 4.3.4 (versionCode 13) / Windows 4.7.0",
+          "k": "当前版本",
+          "v": "V4.9.5 · Android 4.3.4 (versionCode 13) / Windows 4.7.0",
           "mono": true
         },
         {
@@ -232,8 +242,18 @@
       "entry": null,
       "type": "web",
       "mobile": true,
-      "liveUrl": "https://returnlog.pages.dev",
+      "liveUrl": "https://returnlog-anliu.pages.dev",
       "links": [
+        {
+          "label": "暗流 · 上层舰岛 (DECK 01)",
+          "url": "https://returnlog-anliu.pages.dev",
+          "icon": "globe"
+        },
+        {
+          "label": "火并 · 下层战区 (DECK 02)",
+          "url": "https://returnlog-huobing.pages.dev",
+          "icon": "globe"
+        },
         {
           "label": "GitHub",
           "url": "https://github.com/hxj-2888/returnlog",
@@ -257,7 +277,7 @@
       ],
       "qr": {
         "src": "assets/qr/returnlog.webp",
-        "title": "新返航录 V4.9 · 扫码下载安卓安装包"
+        "title": "新返航录 · 扫码下载安卓安装包（V4.9）"
       }
     },
     {
