@@ -187,10 +187,10 @@
         "多模式对抗",
         "双站分包"
       ],
-      "thumbnail": "assets/projects/returnlog.webp",
+      "thumbnail": "assets/projects/returnlog.webp?v=20270102v495",
       "demo": {
-        "src": "assets/projects/returnlog-demo.mp4?v=20261230v41",
-        "poster": "assets/projects/returnlog-demo-poster.webp?v=20261230v41"
+        "src": "assets/projects/returnlog-demo.mp4?v=20270102v495",
+        "poster": "assets/projects/returnlog-demo-poster.webp?v=20270102v495"
       },
       "versions": [
         {
